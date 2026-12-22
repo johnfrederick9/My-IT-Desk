@@ -18,7 +18,7 @@ const WORKSPACE: { href: string; icon: IconName; label: string; count?: number }
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
-export function Sidebar({ pathname }: { pathname: string }) {
+export function Sidebar({ pathname, account }: { pathname: string; account: React.ReactNode }) {
   return (
     <aside className="sidebar">
       <Link className="brand" href="/">
@@ -56,14 +56,7 @@ export function Sidebar({ pathname }: { pathname: string }) {
       </nav>
 
       <div className="sidefoot">
-        <div className="private">
-          <Icon name="lock" />
-          <span>
-            <b>Private workspace</b>
-            <br />
-            Login and online saving come in phase 2.
-          </span>
-        </div>
+        {account}
         <span className="motto">Find it. Understand it. Fix it. Document it.</span>
       </div>
     </aside>
