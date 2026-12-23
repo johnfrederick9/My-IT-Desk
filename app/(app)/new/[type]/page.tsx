@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComingSoon } from "@/components/coming-soon";
+import { NewDoc } from "@/components/new-doc";
 import { DOC_TYPES, type DocType } from "@/lib/data";
 
 const NEW_TYPES = [...Object.keys(DOC_TYPES), "command"];
@@ -21,10 +22,5 @@ export default async function NewPage({ params }: PageProps<"/new/[type]">) {
       </ComingSoon>
     );
   }
-  const t = DOC_TYPES[type as DocType];
-  return (
-    <ComingSoon title={`New ${t.name.toLowerCase()}`} phase="phase 3">
-      The editor opens with the {t.name} template, shows a live preview and saves by itself while you type.
-    </ComingSoon>
-  );
+  return <NewDoc type={type as DocType} />;
 }

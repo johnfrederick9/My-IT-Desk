@@ -16,13 +16,12 @@ export function snippet(markdown: string) {
     .slice(0, 140);
 }
 
-// Doc pages arrive in phase 3; until then a card opens the Docs page.
 export function DocCard({ doc }: { doc: Doc }) {
   const type = DOC_TYPES[doc.type];
   const cat = category(doc.cat);
   const text = snippet(doc.body);
   return (
-    <Link className="card item" href="/docs">
+    <Link className="card item" href={`/docs/${doc.id}`}>
       <div className="row1">
         <span className="ic" style={tint(type.color)}>
           <Icon name={type.icon as IconName} />

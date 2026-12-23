@@ -8,7 +8,7 @@ create table if not exists public.docs (
   user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
   type       text not null check (type in ('guide', 'trouble', 'sop', 'note')),
   cat        text check (cat in ('network', 'windows', 'storage', 'hardware', 'email')),
-  title      text not null check (char_length(title) between 1 and 200),
+  title      text not null default '' check (char_length(title) <= 200),
   tags       text[] not null default '{}' check (cardinality(tags) <= 20),
   body       text not null default '' check (char_length(body) <= 200000),
   pinned     boolean not null default false,
@@ -31,6 +31,11 @@ create table if not exists public.commands (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Phase 3: a new doc may start with an empty title (older databases had a 1-character minimum).
+alter table public.docs drop constraint if exists docs_title_check;
+alter table public.docs add constraint docs_title_check check (char_length(title) <= 200);
+alter table public.docs alter column title set default '';
 
 create index if not exists docs_user_updated_idx on public.docs (user_id, updated_at desc);
 create index if not exists commands_user_updated_idx on public.commands (user_id, updated_at desc);

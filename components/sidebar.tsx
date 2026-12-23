@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/icon";
-import { CATEGORIES, COMMANDS, DOCS, DOC_TYPES, TOOLS } from "@/lib/data";
+import { CATEGORIES, COMMANDS, DOC_TYPES, TOOLS } from "@/lib/data";
 import { tint } from "@/lib/ui";
 
-const WORKSPACE: { href: string; icon: IconName; label: string; count?: number }[] = [
+const WORKSPACE: { href: string; icon: IconName; label: string; count?: React.ReactNode }[] = [
   { href: "/", icon: "dash", label: "Dashboard" },
-  { href: "/docs", icon: "docs", label: "Docs", count: DOCS.length },
+  { href: "/docs", icon: "docs", label: "Docs" },
   { href: "/commands", icon: "term", label: "Command Library", count: COMMANDS.length },
   { href: "/tools", icon: "tools", label: "Tools & Utilities", count: TOOLS.length },
   { href: "/favorites", icon: "star", label: "Favorites" },
@@ -18,9 +19,22 @@ const WORKSPACE: { href: string; icon: IconName; label: string; count?: number }
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
-export function Sidebar({ pathname, account }: { pathname: string; account: React.ReactNode }) {
+export function Sidebar({
+  account,
+  docCount,
+  onNavigate,
+}: {
+  account: React.ReactNode;
+  docCount: React.ReactNode;
+  onNavigate: () => void;
+}) {
   return (
-    <aside className="sidebar">
+    <aside
+      className="sidebar"
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) onNavigate();
+      }}
+    >
       <Link className="brand" href="/">
         <span className="logo">
           <Icon name="logo" />
@@ -33,33 +47,49 @@ export function Sidebar({ pathname, account }: { pathname: string; account: Reac
 
       <NewMenu />
 
-      <nav className="nav">
-        <div className="sec">Workspace</div>
-        {WORKSPACE.map((w) => (
-          <Link key={w.href} href={w.href} className={isActive(pathname, w.href) ? "active" : ""}>
-            <Icon name={w.icon} />
-            {w.label}
-            {w.count !== undefined && <span className="cnt">{w.count}</span>}
-          </Link>
-        ))}
-
-        <div className="sec">Categories</div>
-        {CATEGORIES.map((c) => {
-          const href = `/category/${c.id}`;
-          return (
-            <Link key={c.id} href={href} className={isActive(pathname, href) ? "active" : ""}>
-              <span className="dot" style={{ background: c.color, margin: "0 5px" }} />
-              {c.name}
-            </Link>
-          );
-        })}
-      </nav>
+      {/* The highlighted link depends on the address, which is only known when the page loads. */}
+      <Suspense fallback={<Nav pathname={null} docCount={docCount} />}>
+        <ActiveNav docCount={docCount} />
+      </Suspense>
 
       <div className="sidefoot">
         {account}
         <span className="motto">Find it. Understand it. Fix it. Document it.</span>
       </div>
     </aside>
+  );
+}
+
+function ActiveNav({ docCount }: { docCount: React.ReactNode }) {
+  return <Nav pathname={usePathname()} docCount={docCount} />;
+}
+
+function Nav({ pathname, docCount }: { pathname: string | null; docCount: React.ReactNode }) {
+  const active = (href: string) => (pathname !== null && isActive(pathname, href) ? "active" : "");
+  return (
+    <nav className="nav">
+      <div className="sec">Workspace</div>
+      {WORKSPACE.map((w) => (
+        <Link key={w.href} href={w.href} className={active(w.href)}>
+          <Icon name={w.icon} />
+          {w.label}
+          {(w.href === "/docs" ? docCount : w.count) !== undefined && (
+            <span className="cnt">{w.href === "/docs" ? docCount : w.count}</span>
+          )}
+        </Link>
+      ))}
+
+      <div className="sec">Categories</div>
+      {CATEGORIES.map((c) => {
+        const href = `/category/${c.id}`;
+        return (
+          <Link key={c.id} href={href} className={active(href)}>
+            <span className="dot" style={{ background: c.color, margin: "0 5px" }} />
+            {c.name}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 

@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icon";
 import { Greeting } from "@/components/client-time";
 import { DocCard } from "@/components/doc-card";
-import { CATEGORIES, COMMANDS, DOCS, DOC_TYPES, TOOLS, type DocType } from "@/lib/data";
+import { CATEGORIES, COMMANDS, DOC_TYPES, TOOLS, type DocType } from "@/lib/data";
+import { listDocs } from "@/lib/docs";
 import { tint } from "@/lib/ui";
 
 const QUICK_LABEL: Record<DocType, string> = {
@@ -13,19 +15,6 @@ const QUICK_LABEL: Record<DocType, string> = {
 };
 
 export default function Dashboard() {
-  const latest = [...DOCS].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 5);
-  const itemsIn = (cat: string) =>
-    DOCS.filter((d) => d.cat === cat).length +
-    COMMANDS.filter((c) => c.cat === cat).length +
-    TOOLS.filter((t) => t.cat === cat).length;
-
-  const stats = [
-    { label: "Docs", value: DOCS.length, href: "/docs" },
-    { label: "Commands", value: COMMANDS.length, href: "/commands" },
-    { label: "Tools", value: TOOLS.length, href: "/tools" },
-    { label: "Pinned", value: 0, href: "/favorites" },
-  ];
-
   return (
     <>
       <div className="hero">
@@ -59,6 +48,31 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <Suspense fallback={<div className="stats placeholder" />}>
+        <DashboardData />
+      </Suspense>
+    </>
+  );
+}
+
+/** The parts that come from your saved docs. */
+async function DashboardData() {
+  const docs = await listDocs();
+  const latest = docs.slice(0, 5);
+  const itemsIn = (cat: string) =>
+    docs.filter((d) => d.cat === cat).length +
+    COMMANDS.filter((c) => c.cat === cat).length +
+    TOOLS.filter((t) => t.cat === cat).length;
+
+  const stats = [
+    { label: "Docs", value: docs.length, href: "/docs" },
+    { label: "Commands", value: COMMANDS.length, href: "/commands" },
+    { label: "Tools", value: TOOLS.length, href: "/tools" },
+    { label: "Pinned", value: 0, href: "/favorites" },
+  ];
+
+  return (
+    <>
       <div className="stats">
         {stats.map((s) => (
           <Link key={s.label} className="card stat" href={s.href}>
@@ -73,11 +87,17 @@ export default function Dashboard() {
           <h2>Latest docs</h2>
           <Link href="/docs">all docs →</Link>
         </div>
-        <div className="grid">
-          {latest.map((d) => (
-            <DocCard key={d.id} doc={d} />
-          ))}
-        </div>
+        {latest.length ? (
+          <div className="grid">
+            {latest.map((d) => (
+              <DocCard key={d.id} doc={d} />
+            ))}
+          </div>
+        ) : (
+          <p className="empty">
+            No docs yet. Use the buttons above to write your first one, or <Link href="/docs">add the sample docs</Link>.
+          </p>
+        )}
       </div>
 
       <div className="section">
