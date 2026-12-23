@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { CategoryId, Doc, DocType } from "@/lib/data";
+import { isUuid } from "@/lib/ids";
 
 // Reading docs. Every read checks the login first; Row Level Security in Supabase
 // also makes sure only your own rows ever come back.
@@ -18,9 +19,7 @@ type DocRow = {
 };
 
 const COLUMNS = "id, type, cat, title, tags, body, updated_at";
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export const isDocId = (id: string) => UUID.test(id);
+export const isDocId = isUuid;
 
 function toDoc(r: DocRow): Doc {
   return { id: r.id, type: r.type, cat: r.cat ?? "", title: r.title, tags: r.tags ?? [], body: r.body, updated: r.updated_at };

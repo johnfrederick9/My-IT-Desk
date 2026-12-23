@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/icon";
 import { Greeting } from "@/components/client-time";
 import { DocCard } from "@/components/doc-card";
-import { CATEGORIES, COMMANDS, DOC_TYPES, TOOLS, type DocType } from "@/lib/data";
+import { CATEGORIES, DOC_TYPES, TOOLS, type DocType } from "@/lib/data";
+import { listCommands } from "@/lib/commands";
 import { listDocs } from "@/lib/docs";
 import { tint } from "@/lib/ui";
 
@@ -55,18 +56,18 @@ export default function Dashboard() {
   );
 }
 
-/** The parts that come from your saved docs. */
+/** The parts that come from your saved docs and commands. */
 async function DashboardData() {
-  const docs = await listDocs();
+  const [docs, commands] = await Promise.all([listDocs(), listCommands()]);
   const latest = docs.slice(0, 5);
   const itemsIn = (cat: string) =>
     docs.filter((d) => d.cat === cat).length +
-    COMMANDS.filter((c) => c.cat === cat).length +
+    commands.filter((c) => c.cat === cat).length +
     TOOLS.filter((t) => t.cat === cat).length;
 
   const stats = [
     { label: "Docs", value: docs.length, href: "/docs" },
-    { label: "Commands", value: COMMANDS.length, href: "/commands" },
+    { label: "Commands", value: commands.length, href: "/commands" },
     { label: "Tools", value: TOOLS.length, href: "/tools" },
     { label: "Pinned", value: 0, href: "/favorites" },
   ];

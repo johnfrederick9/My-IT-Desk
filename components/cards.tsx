@@ -18,10 +18,10 @@ export function CatHead({ cat, count }: { cat: Category | null; count: number })
   );
 }
 
-// Commands become editable in phase 4; until then a card opens the Command Library.
+/** A command as a small card; opens it in the Command Library. */
 export function CommandCard({ cmd }: { cmd: Command }) {
   return (
-    <Link className="card item" href="/commands">
+    <Link className="card item" href={`/commands#c-${cmd.id}`}>
       <div className="row1">
         <span className="ic" style={tint("#64748b")}>
           <Icon name="term" />

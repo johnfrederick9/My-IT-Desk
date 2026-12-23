@@ -8,11 +8,11 @@ import { TopBar } from "@/components/top-bar";
 export function AppShell({
   children,
   account,
-  docCount,
+  counts,
 }: {
   children: React.ReactNode;
   account: React.ReactNode;
-  docCount: React.ReactNode;
+  counts: Record<string, React.ReactNode>;
 }) {
   // On phones the sidebar slides in, and closes again when you pick a link in it.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -21,7 +21,7 @@ export function AppShell({
     <div className={`app${menuOpen ? " open" : ""}`}>
       <Sidebar
         account={account}
-        docCount={docCount}
+        counts={counts}
         onNavigate={() => setMenuOpen(false)}
       />
       <main>

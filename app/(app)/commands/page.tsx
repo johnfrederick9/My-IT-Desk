@@ -1,12 +1,28 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
+import { CommandLibrary } from "@/components/command-library";
+import { listCommands } from "@/lib/commands";
+import { SHELLS, type Shell } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Command Library" };
 
-export default function Page() {
+export default function CommandsPage({ searchParams }: PageProps<"/commands">) {
   return (
-    <ComingSoon title="Command Library" phase="phase 4">
-      Command Prompt, PowerShell and Linux commands with Copy buttons, grouped by category. You will be able to add, edit and delete your own.
-    </ComingSoon>
+    <Suspense fallback={<p className="empty">Loading commands…</p>}>
+      <Commands searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Commands({ searchParams }: { searchParams: PageProps<"/commands">["searchParams"] }) {
+  const [commands, sp] = await Promise.all([listCommands(), searchParams]);
+  const shell = typeof sp.shell === "string" && sp.shell in SHELLS ? (sp.shell as Shell) : "all";
+  return (
+    <CommandLibrary
+      // Start over with the saved list when the library goes from empty to filled (sample commands) or back.
+      key={commands.length ? "filled" : "empty"}
+      commands={commands}
+      initialShell={shell}
+    />
   );
 }

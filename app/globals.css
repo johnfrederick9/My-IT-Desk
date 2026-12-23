@@ -356,3 +356,39 @@ h2 .n, .shead .n { color: var(--faint); font-weight: 500; font-size: 13px; }
   .preview { min-height: 0; }
 }
 @media (max-width: 700px) { .edmeta { grid-template-columns: 1fr; } }
+
+/* ---------- Phase 4: Command Library ---------- */
+.badge.safe { background: rgba(34, 160, 107, 0.14); color: #2fbf80; }
+.badge.risky { background: rgba(217, 154, 11, 0.16); color: #e2a919; }
+
+.cmdgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+@media (min-width: 1500px) { .cmdgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1180px) { .cmdgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .cmdgrid { grid-template-columns: 1fr; } }
+
+.term { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--code-bg); display: flex; flex-direction: column; min-width: 0; scroll-margin: 90px; }
+.term:target { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent); }
+.term .bar { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px 4px; background: var(--panel); }
+.term .bar b { font-size: 14px; line-height: 1.35; flex: 1; padding-top: 5px; overflow-wrap: anywhere; }
+.term .acts { display: flex; align-items: center; gap: 4px; flex: none; }
+.term .iconbtn { width: 30px; height: 30px; cursor: pointer; }
+.term .iconbtn svg { width: 15px; height: 15px; }
+.term .iconbtn.armed { background: var(--bad); border-color: var(--bad); color: #fff; }
+.term .tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 12px 11px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.term .catlbl { font-size: 12px; color: var(--faint); display: flex; align-items: center; gap: 5px; }
+.term .armedtxt { font-size: 12px; color: var(--bad); }
+.term pre { flex: 1; margin: 0; padding: 12px 16px; font: 13px/1.65 "Cascadia Code", Consolas, monospace; color: var(--code-text); white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; }
+.term .ps { color: #5fb0f0; user-select: none; white-space: pre; }
+.term .tfoot { display: flex; justify-content: flex-end; padding: 8px 10px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.term .tfoot .btn { background: transparent; border-color: #2a3d55; color: #d6e4f2; padding: 5px 11px; }
+.term .tfoot .btn:hover { background: #13263b; }
+
+.cmdform { margin-bottom: 16px; border-color: var(--brand); }
+.cmdform h2 { margin: 0 0 12px; }
+.cfgrid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.cfgrid label, .cflabel { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+.cflabel { margin-bottom: 12px; }
+.cflabel textarea { font: 13.5px/1.6 "Cascadia Code", Consolas, monospace; resize: vertical; }
+.cmdform .formerror { padding: 6px 10px; }
+@media (max-width: 980px) { .cfgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .cfgrid { grid-template-columns: 1fr; } }

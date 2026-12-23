@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/icon";
-import { CATEGORIES, COMMANDS, DOC_TYPES, TOOLS } from "@/lib/data";
+import { CATEGORIES, DOC_TYPES, TOOLS } from "@/lib/data";
 import { tint } from "@/lib/ui";
 
 const WORKSPACE: { href: string; icon: IconName; label: string; count?: React.ReactNode }[] = [
   { href: "/", icon: "dash", label: "Dashboard" },
   { href: "/docs", icon: "docs", label: "Docs" },
-  { href: "/commands", icon: "term", label: "Command Library", count: COMMANDS.length },
+  { href: "/commands", icon: "term", label: "Command Library" },
   { href: "/tools", icon: "tools", label: "Tools & Utilities", count: TOOLS.length },
   { href: "/favorites", icon: "star", label: "Favorites" },
   { href: "/recent", icon: "recent", label: "Recent" },
@@ -21,11 +21,11 @@ const isActive = (pathname: string, href: string) =>
 
 export function Sidebar({
   account,
-  docCount,
+  counts,
   onNavigate,
 }: {
   account: React.ReactNode;
-  docCount: React.ReactNode;
+  counts: Record<string, React.ReactNode>;
   onNavigate: () => void;
 }) {
   return (
@@ -48,8 +48,8 @@ export function Sidebar({
       <NewMenu />
 
       {/* The highlighted link depends on the address, which is only known when the page loads. */}
-      <Suspense fallback={<Nav pathname={null} docCount={docCount} />}>
-        <ActiveNav docCount={docCount} />
+      <Suspense fallback={<Nav pathname={null} counts={counts} />}>
+        <ActiveNav counts={counts} />
       </Suspense>
 
       <div className="sidefoot">
@@ -60,11 +60,11 @@ export function Sidebar({
   );
 }
 
-function ActiveNav({ docCount }: { docCount: React.ReactNode }) {
-  return <Nav pathname={usePathname()} docCount={docCount} />;
+function ActiveNav({ counts }: { counts: Record<string, React.ReactNode> }) {
+  return <Nav pathname={usePathname()} counts={counts} />;
 }
 
-function Nav({ pathname, docCount }: { pathname: string | null; docCount: React.ReactNode }) {
+function Nav({ pathname, counts }: { pathname: string | null; counts: Record<string, React.ReactNode> }) {
   const active = (href: string) => (pathname !== null && isActive(pathname, href) ? "active" : "");
   return (
     <nav className="nav">
@@ -73,9 +73,7 @@ function Nav({ pathname, docCount }: { pathname: string | null; docCount: React.
         <Link key={w.href} href={w.href} className={active(w.href)}>
           <Icon name={w.icon} />
           {w.label}
-          {(w.href === "/docs" ? docCount : w.count) !== undefined && (
-            <span className="cnt">{w.href === "/docs" ? docCount : w.count}</span>
-          )}
+          {(counts[w.href] ?? w.count) !== undefined && <span className="cnt">{counts[w.href] ?? w.count}</span>}
         </Link>
       ))}
 
@@ -130,7 +128,7 @@ function NewMenu() {
               {t.name}
             </Link>
           ))}
-          <Link href="/new/command">
+          <Link href="/commands?add=1">
             <span className="ic" style={{ ...tint("#64748b"), width: 28, height: 28 }}>
               <Icon name="term" />
             </span>
