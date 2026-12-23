@@ -14,12 +14,15 @@ type CommandRow = {
   shell: Shell;
   risk: "read" | "change";
   code: string;
+  pinned: boolean;
 };
 
-export const COMMAND_COLUMNS = "id, title, cat, shell, risk, code";
+export type { CommandRow };
+
+export const COMMAND_COLUMNS = "id, title, cat, shell, risk, code, pinned";
 
 export function toCommand(r: CommandRow): Command {
-  return { id: r.id, title: r.title, cat: r.cat ?? "", shell: r.shell, risk: r.risk, code: r.code };
+  return { id: r.id, title: r.title, cat: r.cat ?? "", shell: r.shell, risk: r.risk, code: r.code, pinned: r.pinned };
 }
 
 /** All your commands, newest first (ones added together, like the samples, by name). Read once per page view. */

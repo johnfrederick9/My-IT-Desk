@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Icon } from "@/components/icon";
+import { SearchButton } from "@/components/search";
 
 type Theme = "dark" | "light";
 
@@ -33,12 +34,11 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
         <Icon name="menu" />
       </button>
 
-      {/* Search across docs, commands and tools arrives in phase 5. */}
-      <button type="button" className="search" title="Search comes in phase 5">
+      <SearchButton className="search">
         <Icon name="search" />
         <span>Search docs, commands, tools…</span>
         <kbd>Ctrl K</kbd>
-      </button>
+      </SearchButton>
 
       <div className="topright">
         <button

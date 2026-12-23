@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { CatHead } from "@/components/cards";
+import { PinButton } from "@/components/pin-button";
 import { addSampleCommands, deleteCommand, saveCommand } from "@/lib/command-actions";
+import { markViewed } from "@/lib/mark-actions";
 import { CATEGORIES, COMMANDS, SHELLS, category, type Command, type Shell } from "@/lib/data";
 
 type Tab = Shell | "all";
@@ -184,6 +186,7 @@ function CommandBox({
     try {
       await navigator.clipboard.writeText(cmd.code);
       setCopied("ok");
+      void markViewed("command", cmd.id); // shows up on the Recent page
     } catch {
       setCopied("fail");
     }
@@ -210,6 +213,7 @@ function CommandBox({
       <div className="bar">
         <b>{cmd.title}</b>
         <span className="acts">
+          <PinButton kind="command" id={cmd.id} pinned={!!cmd.pinned} />
           <button type="button" className="iconbtn" title="Edit" aria-label={`Edit ${cmd.title}`} onClick={onEdit}>
             <Icon name="edit" />
           </button>

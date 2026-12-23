@@ -392,3 +392,30 @@ h2 .n, .shead .n { color: var(--faint); font-weight: 500; font-size: 13px; }
 .cmdform .formerror { padding: 6px 10px; }
 @media (max-width: 980px) { .cfgrid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .cfgrid { grid-template-columns: 1fr; } }
+
+/* ---------- Phase 5: search, pins, recent ---------- */
+.star { border: 0; background: none; color: var(--faint); font-size: 18px; line-height: 1; padding: 4px 5px; cursor: pointer; border-radius: 7px; }
+.star:hover { color: #f5b301; }
+.star.on { color: #f5b301; }
+.star.big { font-size: 24px; }
+.star.inline { padding: 0; font-size: inherit; cursor: default; }
+.star:disabled { opacity: 0.7; }
+.term .acts .star { align-self: center; }
+
+.pal { position: fixed; inset: 0; background: rgba(3, 8, 15, 0.55); display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; z-index: 50; }
+.palbox { width: min(640px, 92vw); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.palbox > input { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 16px 18px; font-size: 16px; box-shadow: none !important; background: none; outline: none; }
+.palres { max-height: 55vh; overflow: auto; padding: 6px; }
+.palres a { display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 9px; color: var(--text); text-decoration: none; }
+.palres a.sel { background: var(--brand-soft); }
+.palres a small { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; padding-left: 8px; }
+.palres .ic { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.palres .ic svg { width: 15px; height: 15px; }
+.paltext { display: grid; min-width: 0; }
+.paltitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palmore { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pinmark { color: #f5b301; margin-right: 5px; }
+.palsec { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); padding: 8px 11px 4px; }
+.palres .empty { padding: 12px; }
+.palfoot { padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); display: flex; gap: 14px; }
+@media (max-width: 700px) { .pal { padding-top: 4vh; } .palres a small { display: none; } }

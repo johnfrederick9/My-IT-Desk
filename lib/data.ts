@@ -7,8 +7,8 @@ export type Shell = "cmd" | "ps" | "sh";
 
 export type Category = { id: CategoryId; name: string; short: string; color: string };
 export type TypeInfo = { name: string; color: string; icon: string; template: string };
-export type Doc = { id: string; type: DocType; cat: CategoryId | ""; title: string; tags: string[]; updated: string; body: string };
-export type Command = { id: string; title: string; cat: CategoryId | ""; risk: "read" | "change"; shell: Shell; code: string };
+export type Doc = { id: string; type: DocType; cat: CategoryId | ""; title: string; tags: string[]; updated: string; body: string; pinned?: boolean };
+export type Command = { id: string; title: string; cat: CategoryId | ""; risk: "read" | "change"; shell: Shell; code: string; pinned?: boolean };
 export type Tool = { id: string; cat: CategoryId; name: string; desc: string };
 
 export const CATEGORIES: Category[] = [

@@ -15,21 +15,33 @@ type DocRow = {
   title: string;
   tags: string[];
   body: string;
+  pinned: boolean;
   updated_at: string;
 };
 
-const COLUMNS = "id, type, cat, title, tags, body, updated_at";
+export const DOC_COLUMNS = "id, type, cat, title, tags, body, pinned, updated_at";
 export const isDocId = isUuid;
 
-function toDoc(r: DocRow): Doc {
-  return { id: r.id, type: r.type, cat: r.cat ?? "", title: r.title, tags: r.tags ?? [], body: r.body, updated: r.updated_at };
+export type { DocRow };
+
+export function toDoc(r: DocRow): Doc {
+  return {
+    id: r.id,
+    type: r.type,
+    cat: r.cat ?? "",
+    title: r.title,
+    tags: r.tags ?? [],
+    body: r.body,
+    updated: r.updated_at,
+    pinned: r.pinned,
+  };
 }
 
 /** All your docs, newest edit first. Read once per page view, however many parts of the page ask. */
 export const listDocs = cache(async function listDocs(): Promise<Doc[]> {
   await getCurrentUser();
   const supabase = await createClient();
-  const { data, error } = await supabase.from("docs").select(COLUMNS).order("updated_at", { ascending: false }).limit(2000);
+  const { data, error } = await supabase.from("docs").select(DOC_COLUMNS).order("updated_at", { ascending: false }).limit(2000);
   if (error) throw new Error("Could not load docs.");
   return (data as DocRow[]).map(toDoc);
 });
@@ -39,7 +51,7 @@ export async function getDoc(id: string): Promise<Doc | null> {
   if (!isDocId(id)) return null;
   await getCurrentUser();
   const supabase = await createClient();
-  const { data, error } = await supabase.from("docs").select(COLUMNS).eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("docs").select(DOC_COLUMNS).eq("id", id).maybeSingle();
   if (error) throw new Error("Could not load the doc.");
   return data ? toDoc(data as DocRow) : null;
 }

@@ -40,14 +40,19 @@ alter table public.docs alter column title set default '';
 create index if not exists docs_user_updated_idx on public.docs (user_id, updated_at desc);
 create index if not exists commands_user_updated_idx on public.commands (user_id, updated_at desc);
 
--- Keep updated_at correct on every edit.
+-- Keep updated_at correct on every edit. Pinning or opening (pinned, viewed_at) is not an edit.
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
-  new.updated_at := now();
+  if (to_jsonb(new) - 'pinned' - 'viewed_at' - 'updated_at')
+     is distinct from (to_jsonb(old) - 'pinned' - 'viewed_at' - 'updated_at') then
+    new.updated_at := now();
+  else
+    new.updated_at := old.updated_at;
+  end if;
   return new;
 end;
 $$;

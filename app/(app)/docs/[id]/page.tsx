@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { TimeAgo } from "@/components/client-time";
 import { DeleteDocButton, DocBody } from "@/components/doc-view";
+import { MarkViewed, PinButton } from "@/components/pin-button";
 import { getDoc } from "@/lib/docs";
 import { category, DOC_TYPES } from "@/lib/data";
 import { tint } from "@/lib/ui";
@@ -33,11 +34,15 @@ async function DocView({ params }: { params: PageProps<"/docs/[id]">["params"] }
       </div>
       <div className="row between doctitle">
         <h1>{d.title || "Untitled"}</h1>
-        <Link className="btn primary" href={`/docs/${d.id}/edit`}>
-          <Icon name="edit" />
-          Edit
-        </Link>
+        <div className="row tight">
+          <PinButton kind="doc" id={d.id} pinned={!!d.pinned} className="big" />
+          <Link className="btn primary" href={`/docs/${d.id}/edit`}>
+            <Icon name="edit" />
+            Edit
+          </Link>
+        </div>
       </div>
+      <MarkViewed kind="doc" id={d.id} />
       <DocBody
         id={d.id}
         body={d.body}

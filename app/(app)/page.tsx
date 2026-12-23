@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/icon";
 import { Greeting } from "@/components/client-time";
 import { DocCard } from "@/components/doc-card";
+import { SearchButton } from "@/components/search";
 import { CATEGORIES, DOC_TYPES, TOOLS, type DocType } from "@/lib/data";
 import { listCommands } from "@/lib/commands";
 import { listDocs } from "@/lib/docs";
@@ -32,11 +33,11 @@ export default function Dashboard() {
           <i>→</i>
           <span>Document it</span>
         </div>
-        <button type="button" className="bigsearch" title="Search comes in phase 5">
+        <SearchButton className="bigsearch">
           <Icon name="search" />
           <span>Search by error message, keyword or category…</span>
           <kbd>Ctrl K</kbd>
-        </button>
+        </SearchButton>
         <div className="quick">
           {(Object.keys(DOC_TYPES) as DocType[]).map((id) => (
             <Link key={id} className="btn" href={`/new/${id}`}>
@@ -65,11 +66,12 @@ async function DashboardData() {
     commands.filter((c) => c.cat === cat).length +
     TOOLS.filter((t) => t.cat === cat).length;
 
+  const pinned = docs.filter((d) => d.pinned).length + commands.filter((c) => c.pinned).length;
   const stats = [
     { label: "Docs", value: docs.length, href: "/docs" },
     { label: "Commands", value: commands.length, href: "/commands" },
     { label: "Tools", value: TOOLS.length, href: "/tools" },
-    { label: "Pinned", value: 0, href: "/favorites" },
+    { label: "Pinned", value: pinned, href: "/favorites" },
   ];
 
   return (

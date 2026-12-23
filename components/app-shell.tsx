@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SearchPalette } from "@/components/search";
 import { Sidebar } from "@/components/sidebar";
 import { TopBar } from "@/components/top-bar";
 
@@ -28,6 +29,7 @@ export function AppShell({
         <TopBar onMenu={() => setMenuOpen((o) => !o)} />
         <div className="view">{children}</div>
       </main>
+      <SearchPalette />
     </div>
   );
 }
